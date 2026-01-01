@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,7 +6,7 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
 
@@ -36,6 +36,37 @@ class StatusCheck(BaseModel):
 
 class StatusCheckCreate(BaseModel):
     client_name: str
+
+# Incident Report Models
+class LocationData(BaseModel):
+    lat: Optional[float] = None
+    lon: Optional[float] = None
+
+class IncidentReport(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    incidentType: str
+    fullName: str
+    phoneNumber: Optional[str] = ""
+    description: str
+    images: List[str] = []
+    location: Optional[LocationData] = None
+    address: Optional[str] = ""
+    timestamp: str
+    status: str = "submitted"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class IncidentReportCreate(BaseModel):
+    incidentType: str
+    fullName: str
+    phoneNumber: Optional[str] = ""
+    description: str
+    images: List[str] = []
+    location: Optional[LocationData] = None
+    address: Optional[str] = ""
+    timestamp: str
+    status: str = "submitted"
 
 # Add your routes to the router instead of directly to app
 @api_router.get("/")
